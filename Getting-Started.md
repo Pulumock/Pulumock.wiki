@@ -1,5 +1,3 @@
-# Getting Started
-
 This page walks you through getting started with Pulumock, covering installation, basic usage, and guidance on what to do next.
 
 ## Installation
