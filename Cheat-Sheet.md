@@ -108,11 +108,33 @@ To remove a mock stack reference, use `.WithoutMockStackReference()` and provide
 
 ### Resource
 
+[https://www.pulumi.com/docs/iac/concepts/resources/](Resources) come in many forms in Pulumi: CustomResource is a cloud resource managed by a provider such as Azure or AWS, a ComponentResource is a logical grouping of multiple CustomResources. StackReference is also considered a CustomResource. However, when saying Resource, we refer to a CustomResource.
+
+Since unit tests remove any communication with external resource providers, we have to mock the [Outputs](https://www.pulumi.com/docs/iac/concepts/inputs-outputs/#outputs) from these resources. Since these outputs are passed as inputs to other resources in the dependency graph. We also have to consider that some Inputs are implicitly returned as the Output, and any conflicts here have to be resolved where the mocked Output is 
+
+#### Adding or Updating
+
+#### Removing
+
+### ComponentResource
+
 ### Call (Provider Function)
 
 ## Act
 
 Uses the "dev" stack by default. But can be overridden with `new TestOptions { IsPreview = false, StackName = stackName }`
 
+Stack, ComponentResource, CustomResource
+
 ## Assert
 
+### Resource
+Resources, stack references, and component resources are all types of resources and are available in the StackResources. Additional info is available in EnrichedStackResources
+
+### ComponentResource
+
+Parent-child
+
+### Call
+
+### Stack Output
