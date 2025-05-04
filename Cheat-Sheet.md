@@ -1,5 +1,4 @@
-This page contains short code snippets that demonstrate usage of Pulumock. 
-TODO: Create a builder, mocks things, build, assert.
+This page provides concise code snippets that demonstrate how to use Pulumock, from setting up a `FixtureBuilder`, configuring mocks, running the test, and asserting on the results.
 
 ## Arrange
 
