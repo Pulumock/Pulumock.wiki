@@ -1,6 +1,6 @@
-Welcome to the Pulumock wiki!
+# Getting Started
 
-This wiki covers installation and basic usage, along with cheat sheets and examples for common use cases to help you effectively integrate Pulumock into your workflow.
+This page walks you through getting started with Pulumock, covering installation, basic usage, and guidance on what to do next.
 
 ## Installation
 
