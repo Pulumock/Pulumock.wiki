@@ -2,7 +2,7 @@ Welcome to the Pulumock wiki!
 
 This wiki provides everything you need to get started with Pulumock, including installation instructions, basic usage, architecture insights, practical examples, and cheat sheets for common testing scenarios to help you integrate Pulumock effectively into your workflow.
 
-## Background
+## What is Pulumock?
 
 Pulumock is a testing tool for Pulumi .NET projects, designed to simplify and enhance unit testing. 
 Built on top of the standard Pulumi .NET testing capabilities, it addresses common challenges reported by developers, 
