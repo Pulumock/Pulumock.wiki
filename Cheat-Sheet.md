@@ -21,9 +21,13 @@ Fixture fixture = await TestBase.GetBaseFixtureBuilder()
 
 ### Stack Configuration
 
+Pulumi programs that rely on stack configuration (e.g., `new Pulumi.Config("azure-native").Require("location")`) must ensure these values are mocked during test execution. By default, Pulumi retrieves configuration from the `PULUMI_CONFIG` environment variable, which must be set manually using a JSON structure: `{ "project:myvar": "myvalue" }`. Pulumock hides this complexity behind a fluent API, while still using the same underlying concepts internally.
+
+**Note:** Since `PULUMI_CONFIG` is a global environment variable, tests that use mocked configuration *cannot safely run in parallel*. This *aligns with Pulumi’s own constraints*, as its test methods do not support parallel execution.
+
 #### Adding or Updating
 
-You can mock stack configuration values (`Pulumi.<stack>.yaml`) using the `WithMockStackConfiguration()` method. This allows you to specify a namespace, a colon-separated key, and a mocked value. You can use either a strongly typed namespace or a raw string. If you provide the same key multiple times, the last value specified will override any previous ones.
+You can mock stack configuration values using the `WithMockStackConfiguration()` method. This allows you to specify a namespace, a colon-separated key, and a mocked value. You can use either a strongly typed namespace or a raw string, it doesn't really matter. If you provide the same key multiple times, the last value specified will override any previous ones.
 
 Given this example configuration:
 ```
@@ -38,7 +42,7 @@ config:
   .WithMockStackConfiguration(PulumiConfigurationNamespace.Default, "stackReferenceOrgName", "hoolit")
   ```
 
-- Or by using raw string keys, which have to include the namespace:
+- Or by using raw string keys, which have to include the namespace as a raw string:
   ```
   .WithMockStackConfiguration("azure-native:location", "swedencentral")
   .WithMockStackConfiguration("project:stackReferenceOrgName", "hoolit")
