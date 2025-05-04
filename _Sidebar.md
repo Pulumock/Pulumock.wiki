@@ -1,4 +1,5 @@
 - [Home](Home)
+- [Architecture](Architecture)
 - [Getting Started](Getting-Started)
 - [Cheat Sheet](Cheat-Sheet)
 
