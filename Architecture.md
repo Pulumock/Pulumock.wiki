@@ -28,7 +28,7 @@ Once configured, calling `.Build()` on the `FixtureBuilder` executes the test an
 ## Mocking 
 Instead of writing multiple `IMocks` implementations for different test scenarios and dealing with all the related boilerplate, Pulumock abstracts this away through fluent method chaining on the `FixtureBuilder`. 
 
-This approach enables flexible reuse of mocks, letting you configure them dynamically for each test case as needed. Additionally, the fluent API eliminates the need to manage schema details manually and allows developers to define mocks using native .NET types.
+This approach enables flexible reuse of mocks, letting you configure them dynamically for each test case as needed. Additionally, it eliminates the need to find and manage schema details manually and allows developers to define mocks using native .NET types.
 
 Without Pulumock:
 ```
