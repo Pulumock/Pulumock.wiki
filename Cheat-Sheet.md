@@ -1,23 +1,23 @@
 This page contains short code snippets that demonstrate usage of Pulumock. 
 TODO: Create a builder, mocks things, build, assert.
 
-All of the below except you to have a Fixture builder defined:
+## Arrange
+
+All of the below mocking examples expect you to have a FixtureBuilder defined:
 ```csharp
-Fixture fixture = await TestBase.GetBaseFixtureBuilder()
-  // Chain your mocks here before BuildAsync()
-  .BuildAsync(async () => await CoreStack.DefineResourcesAsync());
+Fixture fixture = new FixtureBuilder()
+  // Chain your mocks here
 ```
 
 For example:
 ```csharp
-Fixture fixture = await TestBase.GetBaseFixtureBuilder()
+var fixtureBuilder = new FixtureBuilder()
   .WithMockResource(new MockResourceBuilder<ResourceGroup>()
       .WithOutput(x => x.AzureApiVersion, "2021-04-01")
-      .Build())
-  .BuildAsync(async () => await CoreStack.DefineResourcesAsync());
+      .Build());
 ```
 
-## Arrange
+You then chain your mocks to the FixtureBuilder, such as Stack Configuration, Stack References, Resources, and Calls.
 
 <details> 
 <summary>Stack Configuration</summary>
@@ -28,7 +28,7 @@ Pulumi programs that rely on [Stack Configuration](https://www.pulumi.com/docs/i
 
 **Note:** Since `PULUMI_CONFIG` is a global environment variable, tests that use mocked configuration *cannot safely run in parallel*. This *aligns with Pulumi’s own constraints*, as its test methods do not support parallel execution.
 
-#### Adding or Updating
+#### ➕ Adding or Updating
 
 You can mock stack configuration values using the `WithMockStackConfiguration()` method. This allows you to specify a namespace, a colon-separated key, and a mocked value. You can use either a strongly typed namespace or a raw string, it doesn't really matter. If you provide the same key multiple times, the last value specified will override any previous ones.
 
@@ -51,7 +51,7 @@ config:
   .WithMockStackConfiguration("project:stackReferenceOrgName", "hoolit")
   ```
 
-#### Removing
+#### ➖ Removing
 
 To remove a mocked configuration entry, use the `WithoutMockStackConfiguration()` method. This can be useful when reusing a base `FixtureBuilder` and modifying configuration for specific test cases.
 
@@ -79,7 +79,7 @@ You can also clear the entire mocked configuration object with the `ClearMockSta
 
 When testing Pulumi programs that rely on [Stack References](https://www.pulumi.com/docs/iac/concepts/stacks/#stackreferences), you must mock those references to ensure the test can run without accessing real stacks.
 
-#### Adding or Updating
+#### ➕ Adding or Updating
 
 Use the `.WithMockStackReference()` method to add or update a mock stack reference. This method takes a `MockStackReference` that can be built using the `MockStackReferenceBuilder(fullyQualifiedStackName)`, where the stack reference is identified by its fully qualified name: `org/project/stack`. The builder allows you to define mocked outputs by chaining `.WithOutput()` and finalize the setup with `.Build()`.
 
@@ -107,7 +107,7 @@ public async Task Test(string stackName)
 ...
 ```
 
-#### Removing
+#### ➖ Removing
 
 To remove a mock stack reference, use `.WithoutMockStackReference()` and provide the fully qualified reference name:
 ```csharp
@@ -125,7 +125,7 @@ In Pulumi, [resources](https://www.pulumi.com/docs/iac/concepts/resources/) come
 
 Since unit tests bypass communication with real cloud providers, we need to mock the [Outputs](https://www.pulumi.com/docs/iac/concepts/inputs-outputs/#outputs) of these resources. This is essential because those outputs are often passed as inputs to other resources in the dependency graph, and some of those inputs may expect valid values.
 
-#### Adding or Updating
+#### ➕ Adding or Updating
 
 To mock resources, use the `.WithMockResource()` method. It accepts a `MockResource` which can be built with the `MockResourceBuilder<T>(string? logicalName = null)`, where `T` is the type of resource you're mocking. You can optionally provide a [logical name](https://www.pulumi.com/docs/iac/concepts/resources/names/#logicalname) (the internal Pulumi identifier) to scope the mock to a specific resource instance, rather than applying it to all resources of that type. You define mocked outputs using `.WithOutput()` methods, which use lambda expressions to infer output property types. Finalize the mock by calling `.Build()`. 
 
@@ -156,7 +156,7 @@ If multiple mocks are added for the same resource, the most recent one overrides
       "https://mocked.vault.azure.net/")
   ```
 
-#### Removing
+#### ➖ Removing
 
 To remove a resource mock, use `.WithoutMockResource()` and pass in a `MockResource` instance, which you can create using `MockResourceBuilder`.
 
@@ -179,7 +179,7 @@ To remove a resource mock, use `.WithoutMockResource()` and pass in a `MockResou
 
 [Pulumi provider function calls](https://www.pulumi.com/docs/iac/concepts/resources/functions/) return outputs that other resources may depend on. These outputs must be mocked during testing.
 
-#### Adding or Updating
+#### ➕ Adding or Updating
 
 Use `.WithMockCall()` to add or update a mock for a provider function call. This method takes a `MockCall` instance, which you build using `MockCallBuilder`. You define mocked outputs using `.WithOutput<T>()`, where `T` is the result type of the function call. Because the result type cannot be inferred automatically, you must explicitly pass it.
 
@@ -214,7 +214,7 @@ Pulumock also supports nested Outputs:
   .Build(typeof(GetRoleDefinition)))
 ```
 
-#### Removing
+#### ➖ Removing
 
 To remove a mock for a function call, use `.WithoutMockCall()`. You can use either the **typed** or **string token** approach, and Pulumock will treat them interchangeably.
 
