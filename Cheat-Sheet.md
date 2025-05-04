@@ -17,11 +17,11 @@ Fixture fixture = await TestBase.GetBaseFixtureBuilder()
   .BuildAsync(async () => await CoreStack.DefineResourcesAsync());
 ```
 
-## Arrange (Mock)
+## Arrange
 
 ### Stack Configuration
 
-Pulumi programs that rely on stack configuration (e.g., `new Pulumi.Config("azure-native").Require("location")`) must ensure these values are mocked during test execution. By default, Pulumi retrieves configuration from the `PULUMI_CONFIG` environment variable, which must be set manually using a JSON structure: `{ "project:myvar": "myvalue" }`. Pulumock hides this complexity behind a fluent API, while still using the same underlying concepts internally.
+Pulumi programs that rely on [Stack Configuration](https://www.pulumi.com/docs/iac/concepts/config/) (e.g., `new Pulumi.Config("azure-native").Require("location")`) must ensure these values are mocked during test execution. By default, Pulumi retrieves configuration from the `PULUMI_CONFIG` environment variable, which must be set manually using a JSON structure: `{ "project:myvar": "myvalue" }`. Pulumock hides this complexity behind a fluent API, while still using the same underlying concepts internally.
 
 **Note:** Since `PULUMI_CONFIG` is a global environment variable, tests that use mocked configuration *cannot safely run in parallel*. This *aligns with Pulumi’s own constraints*, as its test methods do not support parallel execution.
 
@@ -69,11 +69,50 @@ You can also clear the entire mocked configuration object with the `ClearMockSta
 
 ### Stack Reference
 
+When testing Pulumi programs that rely on [Stack References](https://www.pulumi.com/docs/iac/concepts/stacks/#stackreferences), you must mock those references to ensure the test can run without accessing real stacks.
+
+#### Adding or Updating
+
+Use the `.WithMockStackReference()` method to add or update a mock stack reference. This method takes a `MockStackReferenceBuilder`, which allows you to define mocked outputs by chaining `.WithOutput()` and finalize the setup with `.Build()`.
+
+You identify the stack reference by its fully qualified name: `org/project/stack`. If the same reference is added multiple times, the last one will override the previous definition.
+
+For example, mocking a reference to the `acme/vault/dev` stack that provides a `keyVaultUri` for use in the Pulumi program under test:
+```
+.WithMockStackReference(new MockStackReferenceBuilder("acme/vault/dev")
+    .WithOutput("keyVaultUri", "https://mocked.vault.azure.net/")
+    .Build())
+```
+
+If you want to run the same test against different stacks, you can pass the stack name through `TestOptions` and mock the corresponding stack reference dynamically.
+```
+[Theory]
+[InlineData("dev")]
+[InlineData("prod")]
+public async Task Test(string stackName)
+...
+.WithMockStackReference(new MockStackReferenceBuilder($"acme/vault/{stackName}")
+    .WithOutput("keyVaultUri", "https://mocked.vault.azure.net/")
+    .Build())
+.BuildAsync(async () => await ..., new TestOptions { IsPreview = false, StackName = stackName });
+
+...
+```
+
+#### Removing
+
+To remove a mock stack reference, use `.WithoutMockStackReference()` and provide the fully qualified reference name:
+```
+.WithoutMockStackReference("acme/vault/dev")
+```
+
 ### Resource
 
 ### Call (Provider Function)
 
-## Act (Execute Test)
+## Act
+
+Uses the "dev" stack by default. But can be overridden with `new TestOptions { IsPreview = false, StackName = stackName }`
 
 ## Assert
 
