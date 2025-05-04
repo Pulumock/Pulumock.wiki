@@ -59,6 +59,6 @@ public async Task ExampleTest()
 
 ## Next Steps
 
-For more use cases, view the [Cheat Sheet](https://github.com/Pulumock/Pulumock/wiki/CheatSheet). 
+For more use cases, view the [Cheat Sheet](https://github.com/Pulumock/Pulumock/wiki/Cheat-Sheet). 
 
 You can also explore the [Examples project](https://github.com/Pulumock/Pulumock/tree/main/Source/Example) for a practical, real-world demonstration of Pulumock in action.
