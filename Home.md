@@ -20,7 +20,5 @@ See the [Getting Started](https://github.com/Pulumock/Pulumock/wiki/Home/Getting
 
 ## Cheat Sheet
 
-View the [Cheat Sheet](https://github.com/Pulumock/Pulumock/wiki/Home/Cheat-Sheet) for concise examples covering common testing scenarios.
-
-Check out the [Examples project](https://github.com/Pulumock/Pulumock/tree/main/Source/Example) for a practical demonstration of how to use Pulumock in a real-world scenario.
+View the [Cheat Sheet](https://github.com/Pulumock/Pulumock/wiki/Home/Cheat-Sheet) for concise examples covering common testing scenarios. Or check out the [Examples project](https://github.com/Pulumock/Pulumock/tree/main/Source/Example) for a practical demonstration of how to use Pulumock in a real-world scenario.
 
