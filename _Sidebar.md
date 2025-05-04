@@ -1,0 +1,1 @@
+Check out the [Examples project](https://github.com/Pulumock/Pulumock/tree/main/Source/Example) for a practical demonstration of how to use Pulumock.
