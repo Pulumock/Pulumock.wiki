@@ -3,21 +3,23 @@ TODO: Create a builder, mocks things, build, assert.
 
 ## Arrange
 
-All of the below mocking examples expect you to have a FixtureBuilder defined:
-```csharp
-Fixture fixture = new FixtureBuilder()
-  // Chain your mocks here
-```
+You start by arranging your test using a `FixtureBuilder`, which acts as the container for defining your mocks. This includes stack configuration, stack references, resources, and function calls.
 
-For example:
-```csharp
-var fixtureBuilder = new FixtureBuilder()
-  .WithMockResource(new MockResourceBuilder<ResourceGroup>()
-      .WithOutput(x => x.AzureApiVersion, "2021-04-01")
-      .Build());
-```
+1. Define a `FixtureBuilder` anywhere in your test suite:
+    ```csharp
+    Fixture fixture = new FixtureBuilder()
+      // Chain your mocks here
+    ```
 
-You then chain your mocks to the FixtureBuilder, such as Stack Configuration, Stack References, Resources, and Calls.
+2. Add mocks by chaining configuration methods onto the `FixtureBuilder`. For example, to mock a `ResourceGroup` with a specific output:
+    ```csharp
+    var fixtureBuilder = new FixtureBuilder()
+      .WithMockResource(new MockResourceBuilder<ResourceGroup>()
+          .WithOutput(x => x.AzureApiVersion, "2021-04-01")
+          .Build());
+    ```
+
+See the sections below for detailed examples on mocking specific components:
 
 <details> 
 <summary>Stack Configuration</summary>
