@@ -248,7 +248,7 @@ Fixture fixture = await new FixtureBuilder()
   .BuildAsync(async () => await // Your resource creation function here);
 ```
 
-Internally, this invokes `Deployment.TestAsync`, which runs the Pulumi program in test mode, evaluating your resource definitions without actually deploying them. Both methods return a `Fixture` object that captures the result of the run, which is then used for assertions. Test execution differs slightly depending on whether you're testing an entire `Stack` or a `ComponentResource`. See the sections below for more details.
+Internally, this invokes `Deployment.TestAsync`, which runs the Pulumi program in test mode, evaluating your resource definitions without actually deploying them. Both methods return a `Fixture` object that captures the result of the run, which is then used for assertions. Test execution differs slightly depending on whether you're testing an entire `Stack` or a `ComponentResource`, see the sections below for further details:
 
 
 <details> 
