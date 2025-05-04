@@ -2,14 +2,14 @@ This page contains short code snippets that demonstrate usage of Pulumock.
 TODO: Create a builder, mocks things, build, assert.
 
 All of the below except you to have a Fixture builder defined:
-```
+```csharp
 Fixture fixture = await TestBase.GetBaseFixtureBuilder()
   // Chain your mocks here before BuildAsync()
   .BuildAsync(async () => await CoreStack.DefineResourcesAsync());
 ```
 
 For example:
-```
+```csharp
 Fixture fixture = await TestBase.GetBaseFixtureBuilder()
   .WithMockResource(new MockResourceBuilder<ResourceGroup>()
       .WithOutput(x => x.AzureApiVersion, "2021-04-01")
@@ -30,20 +30,20 @@ Pulumi programs that rely on [Stack Configuration](https://www.pulumi.com/docs/i
 You can mock stack configuration values using the `WithMockStackConfiguration()` method. This allows you to specify a namespace, a colon-separated key, and a mocked value. You can use either a strongly typed namespace or a raw string, it doesn't really matter. If you provide the same key multiple times, the last value specified will override any previous ones.
 
 Given this example configuration:
-```
+```csharp
 config:
   azure-native:location: "swedencentral"
   stackReferenceProjectName: "StackReference"
 ```
 
 - You can mock the values in code using a namespace:
-  ```
+  ```csharp
   .WithMockStackConfiguration(PulumiConfigurationNamespace.AzureNative, "location", "swedencentral")
   .WithMockStackConfiguration(PulumiConfigurationNamespace.Default, "stackReferenceOrgName", "hoolit")
   ```
 
 - Or by using raw string keys, which have to include the namespace as a raw string:
-  ```
+  ```csharp
   .WithMockStackConfiguration("azure-native:location", "swedencentral")
   .WithMockStackConfiguration("project:stackReferenceOrgName", "hoolit")
   ```
@@ -53,17 +53,17 @@ config:
 To remove a mocked configuration entry, use the `WithoutMockStackConfiguration()` method. This can be useful when reusing a base `FixtureBuilder` and modifying configuration for specific test cases.
 
 - Using a namespace:
-  ```
+  ```csharp
   .WithoutMockStackConfiguration(PulumiConfigurationNamespace.AzureNative, "location")
   ```
 
 - Or without a namespace:
-  ```
+  ```csharp
   .WithoutMockStackConfiguration("azure-native:location")
   ```
 
 You can also clear the entire mocked configuration object with the `ClearMockStackConfigurations` method:
-```
+```csharp
 .ClearMockStackConfigurations()
 ```
 
@@ -78,14 +78,14 @@ Use the `.WithMockStackReference()` method to add or update a mock stack referen
 You identify the stack reference by its fully qualified name: `org/project/stack`. If the same reference is added multiple times, the last one will override the previous definition.
 
 For example, mocking a reference to the `acme/vault/dev` stack that provides a `keyVaultUri` for use in the Pulumi program under test:
-```
+```csharp
 .WithMockStackReference(new MockStackReferenceBuilder("acme/vault/dev")
     .WithOutput("keyVaultUri", "https://mocked.vault.azure.net/")
     .Build())
 ```
 
 If you want to run the same test against different stacks, you can pass the stack name through `TestOptions` and mock the corresponding stack reference dynamically.
-```
+```csharp
 [Theory]
 [InlineData("dev")]
 [InlineData("prod")]
@@ -102,19 +102,60 @@ public async Task Test(string stackName)
 #### Removing
 
 To remove a mock stack reference, use `.WithoutMockStackReference()` and provide the fully qualified reference name:
-```
+```csharp
 .WithoutMockStackReference("acme/vault/dev")
 ```
 
 ### Resource
 
-[https://www.pulumi.com/docs/iac/concepts/resources/](Resources) come in many forms in Pulumi: CustomResource is a cloud resource managed by a provider such as Azure or AWS, a ComponentResource is a logical grouping of multiple CustomResources. StackReference is also considered a CustomResource. However, when saying Resource, we refer to a CustomResource.
+In Pulumi, [resources](https://www.pulumi.com/docs/iac/concepts/resources/) come in various forms. A `CustomResource` represents a cloud resource managed by a provider like Azure or AWS. A `ComponentResource` is a logical grouping of multiple resources. Even a `StackReference` is considered a resource. For simplicity, when we refer to a "resource" in this context, we mean a `CustomResource`.
 
-Since unit tests remove any communication with external resource providers, we have to mock the [Outputs](https://www.pulumi.com/docs/iac/concepts/inputs-outputs/#outputs) from these resources. Since these outputs are passed as inputs to other resources in the dependency graph. We also have to consider that some Inputs are implicitly returned as the Output, and any conflicts here have to be resolved where the mocked Output is 
+Since unit tests bypass communication with real cloud providers, we need to mock the [Outputs](https://www.pulumi.com/docs/iac/concepts/inputs-outputs/#outputs) of these resources. This is essential because those outputs are often passed as inputs to other resources in the dependency graph, and some of those inputs may expect valid values.
 
 #### Adding or Updating
 
+To mock resources, use the `.WithMockResource()` method. It accepts a `MockResourceBuilder<T>(string? logicalName = null)`, where `T` is the type of resource you're mocking. You can optionally provide a [logical name](https://www.pulumi.com/docs/iac/concepts/resources/names/#logicalname) (the internal Pulumi identifier) to scope the mock to a specific resource instance, rather than applying it to all resources of that type.You define mocked outputs using `.WithOutput()` methods, which use lambda expressions to infer output property types. Finalize the mock by calling `.Build()`. 
+
+If multiple mocks are added for the same resource, the most recent one overrides the previous. However, named mocks (with logical names) cannot be overridden by non-named mocks, and vice versa.
+
+- For example, mocking all `ResourceGroup` resources with `Location` and `AzureApiVersion` outputs:
+  ```csharp
+  .WithMockResource(new MockResourceBuilder<ResourceGroup>()
+    .WithOutput(x => x.Location, "swedencentral")
+    .WithOutput(x => x.AzureApiVersion, "2021-04-01")
+    .Build())
+  ```
+
+- Mocking a specific `ResourceGroup` by its **logical name**:
+  ```csharp
+  .WithMockResource(new MockResourceBuilder<ResourceGroup>("rg-name")
+    .WithOutput(x => x.Location, "swedencentral")
+    .WithOutput(x => x.AzureApiVersion, "2021-04-01")
+    .Build())
+  ```
+
+- You can also mock nested output properties. In the example below, we mock the `Properties` output of the `Vault` resource, which is of type `VaultPropertiesResponse`. Within that object, we set the value of the `VaultUri` property, which is a `string`.
+  ```csharp
+  .WithMockResource(new MockResourceBuilder<Vault>()
+    .WithOutput<VaultPropertiesResponse, string>(
+      x => x.Properties, 
+      x => x.VaultUri, 
+      "https://mocked.vault.azure.net/")
+  ```
+
 #### Removing
+
+To remove a resource mock, use `.WithoutMockResource()` and pass in a `MockResource` instance, which you can create using `MockResourceBuilder`.
+
+- To remove all mocks for a given resource type:
+  ```csharp
+  .WithoutMockResource(new MockResourceBuilder<ResourceGroup>().Build())
+  ```
+
+- To remove a specific mock by resource type and logical name:
+  ```csharp
+  .WithoutMockResource(new MockResourceBuilder<ResourceGroup>("rg-name").Build())
+  ```
 
 ### ComponentResource
 
