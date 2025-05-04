@@ -19,6 +19,9 @@ Fixture fixture = await TestBase.GetBaseFixtureBuilder()
 
 ## Arrange
 
+<details> 
+<summary>Stack Configuration</summary>
+
 ### Stack Configuration
 
 Pulumi programs that rely on [Stack Configuration](https://www.pulumi.com/docs/iac/concepts/config/) (e.g., `new Pulumi.Config("azure-native").Require("location")`) must ensure these values are mocked during test execution. By default, Pulumi retrieves configuration from the `PULUMI_CONFIG` environment variable, which must be set manually using a JSON structure: `{ "project:myvar": "myvalue" }`. Pulumock hides this complexity behind a fluent API, while still using the same underlying concepts internally.
@@ -67,6 +70,11 @@ You can also clear the entire mocked configuration object with the `ClearMockSta
 .ClearMockStackConfigurations()
 ```
 
+</details>
+
+<details> 
+<summary>Stack Reference</summary>
+
 ### Stack Reference
 
 When testing Pulumi programs that rely on [Stack References](https://www.pulumi.com/docs/iac/concepts/stacks/#stackreferences), you must mock those references to ensure the test can run without accessing real stacks.
@@ -105,6 +113,11 @@ To remove a mock stack reference, use `.WithoutMockStackReference()` and provide
 ```csharp
 .WithoutMockStackReference("acme/vault/dev")
 ```
+
+</details> 
+
+<details> 
+<summary>Resource</summary>
 
 ### Resource
 
@@ -157,6 +170,11 @@ To remove a resource mock, use `.WithoutMockResource()` and pass in a `MockResou
   .WithoutMockResource(new MockResourceBuilder<ResourceGroup>("rg-name").Build())
   ```
 
+</details> 
+
+<details> 
+<summary>Call</summary>
+
 ### Call
 
 [Pulumi provider function calls](https://www.pulumi.com/docs/iac/concepts/resources/functions/) return outputs that other resources may depend on. These outputs must be mocked during testing.
@@ -207,6 +225,8 @@ To remove a mock for a function call, use `.WithoutMockCall()`. You can use eith
 - ```csharp
   .WithoutMockCall(new MockCallBuilder().Build("azure-native:authorization:getRoleDefinition"))
   ```
+
+</details> 
 
 ## Act
 
