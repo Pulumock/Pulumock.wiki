@@ -1,3 +1,16 @@
-# Cheat Sheet
+TODO: Create a builder, mocks things, build, assert.
 
-Use cases
+## Arrange (Mock)
+
+### Stack Configuration
+
+### Stack Reference
+
+### Resource
+
+### Call (Provider Function)
+
+## Act (Execute Test)
+
+## Assert
+
