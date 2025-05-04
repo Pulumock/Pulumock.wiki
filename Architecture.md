@@ -18,7 +18,7 @@ It also offers strong typing via lambda expressions (`x => x.Property`), allowin
 
 ### Fixture
 
-Once configured, calling `.Build()` on the `FixtureBuilder` executes the test and returns a `Fixture` object. This object contains:
+Once configured, calling `.Build()` on the `FixtureBuilder` executes the test and returns a `Fixture` object that can be asserted on. This object contains:
 
 - **Stack Resources:** All resources created during the test.
 - **Stack Outputs:** Declared outputs from the Pulumi program.
