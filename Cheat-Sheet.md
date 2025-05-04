@@ -108,7 +108,7 @@ To remove a mock stack reference, use `.WithoutMockStackReference()` and provide
 
 ### Resource
 
-In Pulumi, [resources](https://www.pulumi.com/docs/iac/concepts/resources/) come in various forms. A `CustomResource` represents a cloud resource managed by a provider like Azure or AWS. A `ComponentResource` is a logical grouping of multiple resources. Even a `StackReference` is considered a resource. For simplicity, when we refer to a "resource" in this context, we mean a `CustomResource`.
+In Pulumi, [resources](https://www.pulumi.com/docs/iac/concepts/resources/) come in various forms. A `CustomResource` represents a cloud resource managed by a provider such as Azure or AWS. A `ComponentResource` is a logical grouping of multiple resources. Even a `StackReference` is considered a resource, although it is mocked separately by Pulumock. 
 
 Since unit tests bypass communication with real cloud providers, we need to mock the [Outputs](https://www.pulumi.com/docs/iac/concepts/inputs-outputs/#outputs) of these resources. This is essential because those outputs are often passed as inputs to other resources in the dependency graph, and some of those inputs may expect valid values.
 
@@ -157,15 +157,19 @@ To remove a resource mock, use `.WithoutMockResource()` and pass in a `MockResou
   .WithoutMockResource(new MockResourceBuilder<ResourceGroup>("rg-name").Build())
   ```
 
-### ComponentResource
+### Call
 
-### Call (Provider Function)
+[Pulumi provider function calls](https://www.pulumi.com/docs/iac/concepts/resources/functions/) produces outputs that other resources can rely on. These Outputs have to be mocked. 
+
+#### Adding or Updating
+
+#### Removing
 
 ## Act
 
 Uses the "dev" stack by default. But can be overridden with `new TestOptions { IsPreview = false, StackName = stackName }`
 
-Stack, ComponentResource, CustomResource
+Stack, ComponentResource
 
 ## Assert
 
