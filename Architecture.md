@@ -1,5 +1,3 @@
-# Architecture
-
 ## Components
 
 Pulumock's architecture is centered around two primary components: `FixtureBuilder` and `Fixture`. The `FixtureBuilder` is responsible for configuring and running tests, while the resulting `Fixture` provides enriched insights into the created resources to be asserted on.
