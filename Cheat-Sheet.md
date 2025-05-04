@@ -242,9 +242,74 @@ To remove a mock for a function call, use `.WithoutMockCall()`. You can use eith
 
 ## Act
 
-Uses the "dev" stack by default. But can be overridden with `new TestOptions { IsPreview = false, StackName = stackName }`
+Once all your mocks are arranged, you execute the test by calling `.Build()` or `.BuildAsync()` on the `FixtureBuilder`: 
+```csharp
+Fixture fixture = await new FixtureBuilder()
+  // Your mocks here
+  .BuildAsync(async () => await // Your resource creation function here);
+```
 
-Stack, ComponentResource
+Internally, this invokes `Deployment.TestAsync`, which runs the Pulumi program in test mode, evaluating your resource definitions without actually deploying them. Both methods return a `Fixture` object that captures the result of the run, which is then used for assertions. Test execution differs slightly depending on whether you're testing an entire `Stack` or a `ComponentResource`. See the sections below for more details.
+
+
+<details> 
+<summary>Stack Test</summary>
+
+### Stack Test
+
+To test an entire Pulumi stack, use the `.BuildAsync()` method:
+
+```csharp
+Fixture fixture = await new FixtureBuilder()
+  // Your mocks here
+  .BuildAsync(async () => await CoreStack.DefineResourcesAsync());
+```
+
+It accepts the following parameters:
+
+- `createResourcesFunc`: A function that defines your stack resources. This is what gets passed to `Deployment.RunAsync()` in your Pulumi program, if you are using the modern syntax:
+  ```csharp
+  return await Deployment.RunAsync(async () => await CoreStack.DefineResourcesAsync());
+  ```
+- `testOptions` (optional): Use this to override default settings like `IsPreview` or `StackName`. 
+  ```csharp
+  .BuildAsync(async () => await CoreStack.DefineResourcesAsync(),
+      new TestOptions { IsPreview = false, StackName = "prod" });
+  ```
+  - By default, Pulumock uses `IsPreview = false` and `StackName = "dev"`.
+
+</details>
+
+<details> 
+<summary>ComponentResource Test</summary>
+
+### ComponentResource Test
+
+To test a `ComponentResource`, use the `.Build()` method:
+```csharp
+Fixture fixture = await new FixtureBuilder()
+  // Your mocks here
+  .Build(() =>
+  {
+      var componentResource = new MyVaultComponentResource("logical-name", new()
+      {
+         // Inputs
+      });
+                
+      // Outputs
+      return new Dictionary<string, object?>
+      {
+         { "keyVault", componentResource.KeyVault }
+      };
+  });
+```
+
+It accepts the following parameters:
+
+- `createResourcesFunc`: an instance of the `ComponentResource` which creates other resources within it.
+- `testOptions` (optional): Same usage as in stack tests.
+
+<details>
 
 ## Assert
 
