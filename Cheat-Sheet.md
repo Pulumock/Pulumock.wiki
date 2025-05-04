@@ -309,17 +309,71 @@ It accepts the following parameters:
 - `createResourcesFunc`: an instance of the `ComponentResource` which creates other resources within it.
 - `testOptions` (optional): Same usage as in stack tests.
 
-<details>
+</details>
 
 ## Assert
 
+After test execution, Pulumock returns a `Fixture` object that contains detailed information about the test run, including created resources, function calls, and stack outputs.
+
+Pulumock offers a range of extension methods to help you access test data and perform assertions.
+
+<details> 
+<summary>Resource</summary>
+
 ### Resource
-Resources, stack references, and component resources are all types of resources and are available in the StackResources. Additional info is available in EnrichedStackResources
 
-### ComponentResource
+Resource (_CustomResource_, _ComponentResource_, and _StackReference_) instances, are accessible via the _Fixture.StackResources_ property. This contains the regular data provided by Pulumi, usually limited to Outputs. 
+For more advanced inspection, `EnrichedStackResources` provides additional metadata, such as raw Inputs.
 
-Parent-child
+#### Outputs
+
+Use `ResourceExtensions` and `OutputExtensions` to work with resource outputs. These helpers support:
+
+- Retrieving resources by type or by both type and logical name
+- Accessing resource values: both plain and nested values, and values wrapped in `Output<T>`
+- Two access modes:
+  - `.Require()`: throws if the value is not present
+  - `.Get()`: returns the value or null if absent
+
+#### Inputs
+
+Use `EnrichedResourceExtensions` to assert against raw input values passed to resources. It follows the same logic as for the output extensions.
+
+#### Parent-Child
+`ResourceExtensions` also include methods for navigating parent-child relationships, which are common in `ComponentResource` setups:
+
+- `.IsChildOf()`: checks if a resource is a child of another
+- `.HasChildren()`: checks if a resource has any children
+
+</details> 
+
+<details> 
+<summary>Call</summary>
 
 ### Call
 
+Use `EnrichedCallExtensions` to inspect mocked function calls. These provide access to both:
+
+- Inputs: what the function was called with
+- Outputs: the mocked return values
+
+#### Outputs
+
+#### Inputs
+
+</details> 
+
+<details> 
+<summary>Stack Output</summary>
+
 ### Stack Output
+
+The StackOutputs property contains output values returned from the tested component, either a full stack or a `ComponentResource`.
+
+- Accessing output values: both plain values and values wrapped in `Output<T>`
+- Two access modes:
+  - `.Require()`: throws if the value is not present
+  - `.Get()`: returns the value or null if absent
+
+
+</details> 
