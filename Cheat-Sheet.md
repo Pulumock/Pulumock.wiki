@@ -28,9 +28,9 @@ Pulumi programs that rely on [Stack Configuration](https://www.pulumi.com/docs/i
 
 **Note:** Since `PULUMI_CONFIG` is a global environment variable, tests that use mocked configuration *cannot safely run in parallel*. This *aligns with Pulumi’s own constraints*, as its test methods do not support parallel execution.
 
-#### ➕ Adding or Updating
+#### ➕ Adding
 
-You can mock stack configuration values using the `WithMockStackConfiguration()` method. This allows you to specify a namespace, a colon-separated key, and a mocked value. You can use either a strongly typed namespace or a raw string, it doesn't really matter. If you provide the same key multiple times, the last value specified will override any previous ones.
+You can mock stack configuration values using the `WithMockStackConfiguration()` method. This allows you to specify a namespace, a colon-separated key, and a mocked value. You can use either a strongly typed namespace or a raw string, it doesn't really matter.
 
 Given this example configuration:
 ```csharp
@@ -50,6 +50,10 @@ config:
   .WithMockStackConfiguration("azure-native:location", "swedencentral")
   .WithMockStackConfiguration("project:stackReferenceOrgName", "hoolit")
   ```
+
+#### 🔄 Updating
+
+The same methods used for adding are also used for updating. If the same key is provided multiple times, the most recent value will override the previous ones.
 
 #### ➖ Removing
 
@@ -79,11 +83,9 @@ You can also clear the entire mocked configuration object with the `ClearMockSta
 
 When testing Pulumi programs that rely on [Stack References](https://www.pulumi.com/docs/iac/concepts/stacks/#stackreferences), you must mock those references to ensure the test can run without accessing real stacks.
 
-#### ➕ Adding or Updating
+#### ➕ Adding
 
 Use the `.WithMockStackReference()` method to add or update a mock stack reference. This method takes a `MockStackReference` that can be built using the `MockStackReferenceBuilder(fullyQualifiedStackName)`, where the stack reference is identified by its fully qualified name: `org/project/stack`. The builder allows you to define mocked outputs by chaining `.WithOutput()` and finalize the setup with `.Build()`.
-
-If the same reference is added multiple times, the last one will override the previous definition.
 
 For example, mocking a reference to the `acme/vault/dev` stack that provides a `keyVaultUri` for use in the Pulumi program under test:
 ```csharp
@@ -107,6 +109,10 @@ public async Task Test(string stackName)
 ...
 ```
 
+#### 🔄 Updating
+
+The same methods used for adding are also used for updating. If the same stack reference (same fully qualified name) is mocked multiple times, the last one will override the previous definition.
+
 #### ➖ Removing
 
 To remove a mock stack reference, use `.WithoutMockStackReference()` and provide the fully qualified reference name:
@@ -125,11 +131,9 @@ In Pulumi, [resources](https://www.pulumi.com/docs/iac/concepts/resources/) come
 
 Since unit tests bypass communication with real cloud providers, we need to mock the [Outputs](https://www.pulumi.com/docs/iac/concepts/inputs-outputs/#outputs) of these resources. This is essential because those outputs are often passed as inputs to other resources in the dependency graph, and some of those inputs may expect valid values.
 
-#### ➕ Adding or Updating
+#### ➕ Adding
 
 To mock resources, use the `.WithMockResource()` method. It accepts a `MockResource` which can be built with the `MockResourceBuilder<T>(string? logicalName = null)`, where `T` is the type of resource you're mocking. You can optionally provide a [logical name](https://www.pulumi.com/docs/iac/concepts/resources/names/#logicalname) (the internal Pulumi identifier) to scope the mock to a specific resource instance, rather than applying it to all resources of that type. You define mocked outputs using `.WithOutput()` methods, which use lambda expressions to infer output property types. Finalize the mock by calling `.Build()`. 
-
-If multiple mocks are added for the same resource, the most recent one overrides the previous. However, named mocks (with logical names) cannot be overridden by non-named mocks, and vice versa.
 
 - For example, mocking all `ResourceGroup` resources with `Location` and `AzureApiVersion` outputs:
   ```csharp
@@ -156,6 +160,10 @@ If multiple mocks are added for the same resource, the most recent one overrides
       "https://mocked.vault.azure.net/")
   ```
 
+#### 🔄 Updating
+
+The same methods used for adding are also used for updating. If multiple mocks are added for the same resource, the most recent one overrides the previous. However, named mocks (with logical names) cannot be overridden by non-named mocks, and vice versa.
+
 #### ➖ Removing
 
 To remove a resource mock, use `.WithoutMockResource()` and pass in a `MockResource` instance, which you can create using `MockResourceBuilder`.
@@ -179,7 +187,7 @@ To remove a resource mock, use `.WithoutMockResource()` and pass in a `MockResou
 
 [Pulumi provider function calls](https://www.pulumi.com/docs/iac/concepts/resources/functions/) return outputs that other resources may depend on. These outputs must be mocked during testing.
 
-#### ➕ Adding or Updating
+#### ➕ Adding
 
 Use `.WithMockCall()` to add or update a mock for a provider function call. This method takes a `MockCall` instance, which you build using `MockCallBuilder`. You define mocked outputs using `.WithOutput<T>()`, where `T` is the result type of the function call. Because the result type cannot be inferred automatically, you must explicitly pass it.
 
@@ -187,8 +195,6 @@ To finalize the mock, call either:
 
 - `.Build(Type type)`: a typed version that uses the result class (e.g., typeof(GetRoleDefinition)), or
 - `.Build(string token)`: a string-based fallback using the Pulumi function token (e.g., "azure-native:authorization:getRoleDefinition"). The string-based version is useful when type-to-token mapping isn't reliable due to naming inconsistencies in provider libraries.
-
-If multiple mocks are defined for the same call, the last one takes precedence. Pulumock also handles deduplication between typed and string-based mocks, treating them as equivalent when they refer to the same call.
 
 - Example of a `GetRoleDefinition` call which outputs a `GetRoleDefinitionResult`, using the **Typed** variant.
   ```csharp
@@ -213,6 +219,10 @@ Pulumock also supports nested Outputs:
       "condition")
   .Build(typeof(GetRoleDefinition)))
 ```
+
+#### 🔄 Updating
+
+The same methods used for adding are also used for updating. If multiple mocks are defined for the same call, the last one takes precedence. Pulumock also handles deduplication between typed and string-based mocks, treating them as equivalent when they refer to the same call.
 
 #### ➖ Removing
 
