@@ -55,7 +55,7 @@ new FixtureBuilder()
 ```
 
 ## Test Execution
-By calling `.Build()` or `BuildAsync()` on the FixtureBuilder and passing in the method that defines your stack resources, Pulumi runs the program in test mode and returns a `Fixture` object. This approach keeps mocks closely integrated with your test logic, allowing you to configure them directly within each test case. Additionally, you get a single, structured Fixture object containing all relevant details about the run.
+By calling `.Build()` or `BuildAsync()` on the FixtureBuilder and passing in the method that defines your stack resources, Pulumi runs the program in test mode and returns a `Fixture` object. In this approach, you get a single `Fixture` object containing all relevant details about the run.
 
 Without Pulumock:
 ```
