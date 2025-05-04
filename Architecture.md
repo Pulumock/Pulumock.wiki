@@ -1,3 +1,5 @@
+Pulumock is built around a few core components that make it easier to mock resources, run the Pulumi program in test mode, and write assertions.
+
 ## Components
 
 Pulumock's architecture is centered around two primary components: `FixtureBuilder` and `Fixture`. The `FixtureBuilder` is responsible for configuring and running tests, while the resulting `Fixture` provides enriched insights into the created resources to be asserted on.
@@ -6,13 +8,13 @@ Pulumock's architecture is centered around two primary components: `FixtureBuild
 
 `FixtureBuilder` is the main entry point for setting up Pulumock-based tests. It simplifies and abstracts the complexity of Pulumi's testing framework by handling:
 
-- **Mocking Resources, Calls and Configuration:** Wraps the Pulumi `IMocks` interface to mock resource creation and function calls using a fluent API. Also provides a fluent way of mocking stack configuration, which currently [lacks a mocking API](https://github.com/pulumi/pulumi/issues/4472)
+- **Mocking Resources, Calls and Configuration:** Wraps the Pulumi `IMocks` interface to mock resource creation and function calls using a fluent API. Also provides a fluent way of mocking stack configuration, which currently [lacks an API in the official Pulumi repository](https://github.com/pulumi/pulumi/issues/4472).
 - **Test Execution:** Internally invokes `Deployment.TestAsync` to run the Pulumi program in test mode, allowing resource definitions to be evaluated without performing actual deployments.
 - **Data Enrichment:** Collects detailed information (e.g., raw input properties) not available through Pulumi’s default testing features.
 
 `FixtureBuilder` uses the Builder pattern and fluent method chaining (`With...()`, `Without...()`) to add, override, or remove mocks. It supports reuse across test methods and classes, with the latest configuration taking precedence.
 
-It also offers strong typing via expression syntax (`x => x.Property`), allowing developers to define mocks using actual .NET resource types instead of schema token strings and property names.
+It also offers strong typing via lambda expressions (`x => x.Property`), allowing developers to define mocks using actual .NET resource types instead of schema token strings and property names.
 
 ### Fixture
 
@@ -26,7 +28,7 @@ Once configured, calling `.Build()` on the `FixtureBuilder` executes the test an
 ## Mocking 
 Instead of writing multiple `IMocks` implementations for different test scenarios and dealing with all the related boilerplate, Pulumock abstracts this away through fluent method chaining on the `FixtureBuilder`. 
 
-This approach enables flexible reuse of mocks, letting you configure them dynamically for each test case as needed. Additionally, the fluent API, combined with expression syntax, eliminates the need to manage schema details manually and allows developers to define mocks using native .NET types.
+This approach enables flexible reuse of mocks, letting you configure them dynamically for each test case as needed. Additionally, the fluent API eliminates the need to manage schema details manually and allows developers to define mocks using native .NET types.
 
 Without Pulumock:
 ```
@@ -52,9 +54,28 @@ new FixtureBuilder()
       .Build())
 ```
 
+## Test Execution
+By calling `.Build()` or `BuildAsync()` on the FixtureBuilder and passing in the method that defines your stack resources, Pulumi runs the program in test mode and returns a `Fixture` object. This approach keeps mocks closely integrated with your test logic, allowing you to configure them directly within each test case. Additionally, you get a single, structured Fixture object containing all relevant details about the run.
+
+Without Pulumock:
+```
+(ImmutableArray<Resource> Resources, IDictionary<string, object?> StackOutputs) result = await Deployment.TestAsync(
+  new Mocks(), // The IMocks implementation,
+  async () => await CoreStack.DefineResourcesAsync());
+```
+
+With Pulumock:
+```
+Fixture fixture = await new FixtureBuilder()
+  .WithMockResource(new MockResourceBuilder<ResourceGroup>()
+      .WithOutput(x => x.AzureApiVersion, "2021-04-01")
+      .Build())
+  .BuildAsync(async () => await CoreStack.DefineResourcesAsync());
+```
+
 ## Assertions
 
-Pulumock simplifies assertions by providing extension methods for querying resources and their properties using expression syntax.
+Pulumock makes assertions easier by offering extension methods that let you query resources and their properties using type-safe filtering and lambda expressions.
 
 Without Pulumock:
 ```
