@@ -437,9 +437,9 @@ In Pulumock, these Inputs are available through the `EnrichedResource.Inputs` pr
 
 ### Enriched Calls
 
-Use `Fixture.EnrichedCalls` to access metadata on function calls. For example, you can use it to assert against the raw Input values passed to a function, the mocked Outputs, an how many times a function was called.
+Use `Fixture.EnrichedCalls` to access metadata on function calls. For example, you can use it to assert against the raw Input values passed to a function, the mocked Outputs, and how many times a function was called.
 
-Every time a function is called, it's stored as a standalone `EnrichedCall` instance with its Type, Inputs and Outputs. There can be multiple calls from the same function type, which will then be multiple `EnrichedCall` instances available in the `Fixture.EnrichedCalls`.
+Each time a function is invoked, it’s captured as an individual `EnrichedCall` instance containing its type, inputs, and outputs. If the same function is called multiple times, each call is recorded separately, resulting in multiple `EnrichedCall` instances within `Fixture.EnrichedCalls`.
 
 #### Retrieve calls
 
@@ -494,12 +494,13 @@ Every time a function is called, it's stored as a standalone `EnrichedCall` inst
 
 ### Registered Outputs
 
-The RegisteredOutputs property contains output values returned from the tested component, either a full stack or a `ComponentResource`.
+The `Fixture.RegisteredOutputs` property contains the Output values returned from the component under test, such as a full `Stack` or a `ComponentResource`. These Outputs are stored in a dictionary, with keys corresponding to those defined in your Pulumi program. The values can be either `Resource` instances or data wrapped in `Output<T>`.
+Pulumock provides extension methods to make accessing these outputs easier.
 
-- Accessing output values: both plain values and values wrapped in `Output<T>`
-- Two access modes:
-  - `.Require()`: throws if the value is not present
-  - `.Get()`: returns the value or null if absent
-
+- Extracting output values (`Require` or `Get` (nullable)):
+  ```csharp
+  string keyVaultUri = await fixture.RegisteredOutputs.RequireValueAsync<string>("keyVaultUri");
+  string? keyVaultUriNullable = await fixture.RegisteredOutputs.GetValueAsync<string>("keyVaultUri");
+  ```
 
 </details> 
