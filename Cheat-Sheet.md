@@ -388,6 +388,8 @@ keyVault.IsChildOf(componentResource).ShouldBeTrue();
 <details> 
 <summary>Enriched Resources</summary>
 
+### Enriched Resources
+
 Use `Fixture.EnrichedResources` to access additional metadata not available in `Fixture.Resources`. For example, you can use it to assert against the raw Input values passed to resources. The usage pattern is similar to what was previously shown, but the returned items are `EnrichedResource` instances, which have slightly different behavior compared to regular resources.
 
 #### Retrieve resources
@@ -433,16 +435,57 @@ In Pulumock, these Inputs are available through the `EnrichedResource.Inputs` pr
 <details> 
 <summary>Enriched Calls</summary>
 
-### Call
+### Enriched Calls
 
-Use `EnrichedCallExtensions` to inspect mocked function calls. These provide access to both:
+Use `Fixture.EnrichedCalls` to access metadata on function calls. For example, you can use it to assert against the raw Input values passed to a function, the mocked Outputs, an how many times a function was called.
 
-- Inputs: what the function was called with
-- Outputs: the mocked return values
+Every time a function is called, it's stored as a standalone `EnrichedCall` instance with its Type, Inputs and Outputs. There can be multiple calls from the same function type, which will then be multiple `EnrichedCall` instances available in the `Fixture.EnrichedCalls`.
 
-#### Outputs
+#### Retrieve calls
 
-#### Inputs
+- Single by type (`Require` or `Get` (nullable)):
+  ```csharp
+  EnrichedCall getRoleDefinitionCall = fixture.EnrichedCalls.Require(typeof(GetRoleDefinition));
+  EnrichedCall? getRoleDefinitionCallNullable = fixture.EnrichedCalls.Get(typeof(GetRoleDefinition));
+  ```
+
+- Many by type:
+  ```csharp
+  ImmutableList<EnrichedCall> getRoleDefinitionCalls = fixture.EnrichedCalls.GetMany(typeof(GetRoleDefinition));
+  ```
+
+- Many by type and a specific Input value:
+  ```csharp
+  ImmutableList<EnrichedCall> getRoleDefinitionCallsWithId = fixture.EnrichedCalls.GetManyByValue<GetRoleDefinitionInvokeArgs, string>(
+      typeof(GetRoleDefinition),
+      x => x.RoleDefinitionId,
+      "b24988ac-6180-42a0-ab88-20f7382dd24c");
+  ```
+
+#### Extract Inputs
+
+- Value from a single call:
+  ```csharp
+  EnrichedCall getRoleDefinitionCall = fixture.EnrichedCalls.Require(typeof(GetRoleDefinition));
+  string roleDefinitionId = getRoleDefinitionCall
+      .RequireInputValue<GetRoleDefinitionInvokeArgs, string>(x => x.RoleDefinitionId);
+  ```
+
+- Values from multiple calls:
+  ```csharp
+  ImmutableList<EnrichedCall> getRoleDefinitionCalls = fixture.EnrichedCalls.GetMany(typeof(GetRoleDefinition));
+  ImmutableList<string> roleDefinitionIds = getRoleDefinitionCalls
+      .RequireManyInputValues<GetRoleDefinitionInvokeArgs, string>(x => x.RoleDefinitionId);
+  ```
+
+#### Extract Outputs
+
+- Values from multiple calls:
+  ```csharp
+  ImmutableList<EnrichedCall> getRoleDefinitionCallsWithId = fixture.EnrichedCalls.GetMany(typeof(GetRoleDefinition));
+  ImmutableList<string> getRoleDefinitionIds = getRoleDefinitionCallsWithId
+      .RequireManyOutputValues<GetRoleDefinitionResult, string>(x => x.Id);
+  ```
 
 </details> 
 
