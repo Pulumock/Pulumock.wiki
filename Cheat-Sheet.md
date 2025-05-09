@@ -312,21 +312,21 @@ It accepts the following parameters:
 
 ## Assert
 
-After test execution, Pulumock returns a `Fixture` object that contains detailed information about the test run, including created resources, function calls, and stack outputs.
+After test execution, Pulumock returns a `Fixture` object that contains detailed information about the test run, including created resources, function calls, and registered outputs.
 
 Pulumock offers a range of extension methods to help you access test data and perform assertions.
 
 <details> 
 <summary>Resource</summary>
 
-### Resource
+### Resources
 
-Resource (_CustomResource_, _ComponentResource_, and _StackReference_) instances, are accessible via the _Fixture.StackResources_ property. This contains the regular data provided by Pulumi, usually limited to Outputs. 
-For more advanced inspection, `EnrichedStackResources` provides additional metadata, such as raw Inputs.
+Resource (_CustomResource_, _ComponentResource_, and _StackReference_) instances, are accessible via the _Fixture.Resources_ property. This contains the regular data provided by Pulumi, usually limited to Outputs. 
+For more advanced inspection, `EnrichedResources` provides additional metadata, such as raw Inputs.
 
 #### Outputs
 
-Use `ResourceExtensions` and `OutputExtensions` to work with resource outputs. These helpers support:
+Use `ResourceExtensions` and `OutputExtensions` to work with resource outputs. These support:
 
 - Retrieving resources by type or by both type and logical name
 - Accessing resource values: both plain and nested values, and values wrapped in `Output<T>`
@@ -365,9 +365,9 @@ Use `EnrichedCallExtensions` to inspect mocked function calls. These provide acc
 <details> 
 <summary>Stack Output</summary>
 
-### Stack Output
+### Registered Outputs
 
-The StackOutputs property contains output values returned from the tested component, either a full stack or a `ComponentResource`.
+The RegisteredOutputs property contains output values returned from the tested component, either a full stack or a `ComponentResource`.
 
 - Accessing output values: both plain values and values wrapped in `Output<T>`
 - Two access modes:
