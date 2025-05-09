@@ -312,7 +312,12 @@ It accepts the following parameters:
 
 ## Assert
 
-After test execution, Pulumock returns a `Fixture` object that contains detailed information about the test run, including created resources, function calls, and registered outputs.
+After test execution, Pulumock returns a `Fixture` object that contains detailed information about the test run, including created resources, function calls, and registered outputs:
+
+- **Resources:** All resources created during the test.
+- **Enriched Resources:** Additional metadata of resources, such as raw input values.
+- **Enriched Calls:** Detailed metadata of function calls, including inputs and outputs.
+- **Registered Outputs:** Declared outputs from the Pulumi component under test (e.g., `Stack` or `ComponentResource`).
 
 Pulumock offers a range of extension methods to help you access test data and perform assertions.
 
@@ -322,32 +327,74 @@ Pulumock offers a range of extension methods to help you access test data and pe
 ### Resources
 
 Resource (_CustomResource_, _ComponentResource_, and _StackReference_) instances, are accessible via the _Fixture.Resources_ property. This contains the regular data provided by Pulumi, usually limited to Outputs. 
-For more advanced inspection, `EnrichedResources` provides additional metadata, such as raw Inputs.
+For more advanced inspection, `Fixture.EnrichedResources` provides additional metadata, such as raw Inputs.
 
-#### Outputs
+#### Retrieve resources
 
-Use `ResourceExtensions` and `OutputExtensions` to work with resource outputs. These support:
+You can retrieve a single resource by type or by both type and logical name, or multiple resources by type. 
+There are two access modes available: `.Require()` (throws if the value is not present) and `.Get()` (returns the value or null if absent)
 
-- Retrieving resources by type or by both type and logical name
-- Accessing resource values: both plain and nested values, and values wrapped in `Output<T>`
-- Two access modes:
-  - `.Require()`: throws if the value is not present
-  - `.Get()`: returns the value or null if absent
+- Single by type:
+    ```csharp
+    ResourceGroup resourceGroup = fixture.Resources.Require<ResourceGroup>();
+    ResourceGroup? resourceGroupNullable = fixture.Resources.Get<ResourceGroup>();
+    ```
+- Single by type and logical name:
+    ```csharp
+    ResourceGroup resourceGroup = fixture.Resources.Require<ResourceGroup>("rg-name");
+    ResourceGroup? resourceGroupNullable = fixture.Resources.Get<ResourceGroup>("rg-name");
+    ```
+- Many by type:
+    ```csharp
+    ImmutableArray<ResourceGroup> resourceGroups = fixture.Resources.GetMany<ResourceGroup>();
+    ```
+
+#### Access Outputs
+
+After retrieving the resources, you can access their Output values: both plain and nested values, and values wrapped in `Output<T>`.
+
+- Retrieving a single value wrapped in Output<T> using GetValueAsync():
+```csharp
+ResourceGroup resourceGroup = fixture.Resources.Require<ResourceGroup>();
+string location = await resourceGroup.Location.GetValueAsync();
+```
+
+- Retrieving many values from many resources:
+```csharp
+ImmutableArray<ResourceGroup> resourceGroups = fixture.Resources.GetMany<ResourceGroup>();
+string[] locations = await resourceGroups.GetManyValuesAsync(x => x.Location);
+```
+
+
+#### Parent-Child
+
+Pulumock also include methods for navigating parent-child relationships, which are common in `ComponentResource` setups:
+
+- `.IsChildOf()`: checks if a resource is a child of another
+- `.HasChildren()`: checks if a resource has any children
+
+Example
+```
+var componentResource = fixture.Resources.Require<KeyVaultWithSecretsComponentResource>();
+var keyVault = fixture.Resources.Require<Vault>();
+        
+componentResource.HasChildren([keyVault]).ShouldBeTrue();
+keyVault.IsChildOf(componentResource).ShouldBeTrue();
+```
+
+</details> 
+
+<details> 
+<summary>Enriched Resources</summary>
 
 #### Inputs
 
 Use `EnrichedResourceExtensions` to assert against raw input values passed to resources. It follows the same logic as for the output extensions.
 
-#### Parent-Child
-`ResourceExtensions` also include methods for navigating parent-child relationships, which are common in `ComponentResource` setups:
-
-- `.IsChildOf()`: checks if a resource is a child of another
-- `.HasChildren()`: checks if a resource has any children
-
 </details> 
 
 <details> 
-<summary>Call</summary>
+<summary>Enriched Calls</summary>
 
 ### Call
 
@@ -363,7 +410,7 @@ Use `EnrichedCallExtensions` to inspect mocked function calls. These provide acc
 </details> 
 
 <details> 
-<summary>Stack Output</summary>
+<summary>Registered Outputs</summary>
 
 ### Registered Outputs
 
