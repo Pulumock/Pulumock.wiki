@@ -20,8 +20,8 @@ It also offers strong typing via lambda expressions (`x => x.Property`), allowin
 
 Once configured, calling `.Build()` on the `FixtureBuilder` executes the test and returns a `Fixture` object that can be asserted on. This object contains:
 
-- **Stack Resources:** All resources created during the test.
-- **Stack Outputs:** Declared outputs from the Pulumi program.
+- **Resources:** All resources created during the test.
+- **Registered Outputs:** Declared outputs from the Pulumi component under test (e.g., `Stack` or `ComponentResource`).
 - **Enriched Resources:** Additional metadata such as raw input values.
 - **Enriched Calls:** Detailed metadata of function calls, including inputs and outputs.
 
@@ -98,7 +98,7 @@ resourceGroupsLocations.ShouldAllBe(x => x.Equals("swedencentral"));
 
 With Pulumock:
 ```
-var resourceGroups = fixture.StackResources.GetMany<ResourceGroup>();
+var resourceGroups = fixture.Resources.GetMany<ResourceGroup>();
 var resourceGroupsLocations = await resourceGroups.GetManyValuesAsync(x => x.Location);
 
 resourceGroupsLocations.ShouldAllBe(x => x.Equals("swedencentral"));
