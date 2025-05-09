@@ -389,9 +389,27 @@ keyVault.IsChildOf(componentResource).ShouldBeTrue();
 <details> 
 <summary>Enriched Resources</summary>
 
-#### Inputs
+Use `Fixture.EnrichedResources` which includes extra metadata that `Fixture.Resources` does not include. You can for example use it to assert against raw input values passed to resources. It follows a similar flow as previously shown, however they contain `EnrichedResource` types which have slightly different behavior.
 
-Use `EnrichedResourceExtensions` to assert against raw input values passed to resources. It follows the same logic as for the output extensions.
+#### Retrieve resources
+
+- Single by type:
+    ```csharp
+    EnrichedResource enrichedResourceGroup = fixture.EnrichedResources.Require<ResourceGroup>();
+    EnrichedResource? enrichedResourceGroupNullable = fixture.EnrichedResources.Get<ResourceGroup>();
+    ```
+- Single by type and logical name:
+    ```csharp
+    EnrichedResource enrichedResourceGroup = fixture.EnrichedResources.Require<ResourceGroup>("rg-name");
+    EnrichedResource? enrichedResourceGroupNullable = fixture.EnrichedResources.Get<ResourceGroup>("rg-name");
+    ```
+- Many by type:
+    ```csharp
+    ImmutableList<EnrichedResource> enrichedResourceGroups = fixture.EnrichedResources.GetMany<ResourceGroup>();
+    ```
+
+#### Extract Inputs
+
 
 </details> 
 
