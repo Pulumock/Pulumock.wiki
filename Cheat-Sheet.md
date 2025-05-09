@@ -319,20 +319,22 @@ After test execution, Pulumock returns a `Fixture` object that contains detailed
 - **Enriched Calls:** Detailed metadata of function calls, including inputs and outputs.
 - **Registered Outputs:** Declared outputs from the Pulumi component under test (e.g., `Stack` or `ComponentResource`).
 
-Pulumock offers a range of extension methods to help you access test data and perform assertions.
+Pulumock offers a range of extension methods to help you access test data and perform assertions, see the sections below for further details:
 
 <details> 
-<summary>Resource</summary>
+<summary>Resources</summary>
 
 ### Resources
 
-Resource (_CustomResource_, _ComponentResource_, and _StackReference_) instances, are accessible via the _Fixture.Resources_ property. This contains the regular data provided by Pulumi, usually limited to Outputs. 
+Resource (_CustomResource_, _ComponentResource_, and _StackReference_) instances, are accessible via the `Fixture.Resources` property. This contains the regular data provided by Pulumi, usually limited to Outputs. 
 For more advanced inspection, `Fixture.EnrichedResources` provides additional metadata, such as raw Inputs.
+
+The typical workflow involves retrieving a resource from the `Fixture` and extracting its Output values for assertions.
 
 #### Retrieve resources
 
-You can retrieve a single resource by type or by both type and logical name, or multiple resources by type. 
-There are two access modes available: `.Require()` (throws if the value is not present) and `.Get()` (returns the value or null if absent)
+You can retrieve a resource either by type alone, by type and logical name, or fetch multiple resources of a given type.
+Two access methods are available: `Require()` (throws if the resource is not found) and `Get()` (returns null if the resource is missing).
 
 - Single by type:
     ```csharp
@@ -349,21 +351,21 @@ There are two access modes available: `.Require()` (throws if the value is not p
     ImmutableArray<ResourceGroup> resourceGroups = fixture.Resources.GetMany<ResourceGroup>();
     ```
 
-#### Access Outputs
+#### Extract Outputs
 
 After retrieving the resources, you can access their Output values: both plain and nested values, and values wrapped in `Output<T>`.
 
-- Retrieving a single value wrapped in Output<T> using GetValueAsync():
-```csharp
-ResourceGroup resourceGroup = fixture.Resources.Require<ResourceGroup>();
-string location = await resourceGroup.Location.GetValueAsync();
-```
+- Retrieving a single value wrapped in `Output<T>` using `GetValueAsync()`:
+  ```csharp
+  ResourceGroup resourceGroup = fixture.Resources.Require<ResourceGroup>();
+  string location = await resourceGroup.Location.GetValueAsync();
+  ```
 
 - Retrieving many values from many resources:
-```csharp
-ImmutableArray<ResourceGroup> resourceGroups = fixture.Resources.GetMany<ResourceGroup>();
-string[] locations = await resourceGroups.GetManyValuesAsync(x => x.Location);
-```
+  ```csharp
+  ImmutableArray<ResourceGroup> resourceGroups = fixture.Resources.GetMany<ResourceGroup>();
+  string[] locations = await resourceGroups.GetManyValuesAsync(x => x.Location);
+  ```
 
 
 #### Parent-Child
@@ -373,7 +375,7 @@ Pulumock also include methods for navigating parent-child relationships, which a
 - `.IsChildOf()`: checks if a resource is a child of another
 - `.HasChildren()`: checks if a resource has any children
 
-Example
+Example:
 ```
 var componentResource = fixture.Resources.Require<KeyVaultWithSecretsComponentResource>();
 var keyVault = fixture.Resources.Require<Vault>();
