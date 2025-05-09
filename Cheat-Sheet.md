@@ -355,18 +355,17 @@ Two access methods are available: `Require()` (throws if the resource is not fou
 
 After retrieving the resources, you can access their Output values: both plain and nested values, and values wrapped in `Output<T>`.
 
-- Retrieving a single value wrapped in `Output<T>` using `GetValueAsync()`:
+- Extracting a single value wrapped in `Output<T>` using `GetValueAsync()`:
   ```csharp
   ResourceGroup resourceGroup = fixture.Resources.Require<ResourceGroup>();
   string location = await resourceGroup.Location.GetValueAsync();
   ```
 
-- Retrieving many values from many resources:
+- Extracting many values from many resources:
   ```csharp
   ImmutableArray<ResourceGroup> resourceGroups = fixture.Resources.GetMany<ResourceGroup>();
   string[] locations = await resourceGroups.GetManyValuesAsync(x => x.Location);
   ```
-
 
 #### Parent-Child
 
@@ -389,7 +388,7 @@ keyVault.IsChildOf(componentResource).ShouldBeTrue();
 <details> 
 <summary>Enriched Resources</summary>
 
-Use `Fixture.EnrichedResources` which includes extra metadata that `Fixture.Resources` does not include. You can for example use it to assert against raw input values passed to resources. It follows a similar flow as previously shown, however they contain `EnrichedResource` types which have slightly different behavior.
+Use `Fixture.EnrichedResources` to access additional metadata not available in `Fixture.Resources`. For example, you can use it to assert against the raw Input values passed to resources. The usage pattern is similar to what was previously shown, but the returned items are `EnrichedResource` instances, which have slightly different behavior compared to regular resources.
 
 #### Retrieve resources
 
@@ -410,6 +409,24 @@ Use `Fixture.EnrichedResources` which includes extra metadata that `Fixture.Reso
 
 #### Extract Inputs
 
+After retrieving enriched resources, you can access their input values. 
+
+While Outputs are exposed directly on the Pulumi `Resource` type, Inputs are provided via a separate `ResourceArgs` type. For example, a `ResourceGroup` receives its Inputs through a `ResourceGroupArgs` object.
+In Pulumock, these Inputs are available through the `EnrichedResource.Inputs` property as a plain dictionary which matches the structure of the corresponding `ResourceGroupArgs` type. To simplify working with this data, Pulumock includes a set of extension methods.
+
+- Extracting a single Input value using `RequireInputValue()` (`ResourceGroupArgs` is the Inputs Type and `string` is the type of the returned `ResourceGroupName` value):
+  ```csharp
+  EnrichedResource enrichedResourceGroup = fixture.EnrichedResources.Require<ResourceGroup>();
+  string resourceGroupName = enrichedResourceGroup.RequireInputValue<ResourceGroupArgs, string>(x => x.ResourceGroupName);
+  ```
+
+- You can also extract a nested Input value:
+  ```csharp
+  EnrichedResource enrichedResource = fixture.EnrichedResources.Require<Vault>();
+  string vaultTenantId = enrichedResource.RequireInputValue<VaultArgs, VaultPropertiesArgs, string>(
+      x => x.Properties, 
+      y => y.TenantId);
+  ```
 
 </details> 
 
