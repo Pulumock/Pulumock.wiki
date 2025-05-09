@@ -21,9 +21,9 @@ It also offers strong typing via lambda expressions (`x => x.Property`), allowin
 Once configured, calling `.Build()` on the `FixtureBuilder` executes the test and returns a `Fixture` object that can be asserted on. This object contains:
 
 - **Resources:** All resources created during the test.
-- **Registered Outputs:** Declared outputs from the Pulumi component under test (e.g., `Stack` or `ComponentResource`).
 - **Enriched Resources:** Additional metadata such as raw input values.
 - **Enriched Calls:** Detailed metadata of function calls, including inputs and outputs.
+- **Registered Outputs:** Declared outputs from the Pulumi component under test (e.g., `Stack` or `ComponentResource`).
 
 ## Mocking 
 Instead of writing multiple `IMocks` implementations for different test scenarios and dealing with all the related boilerplate, Pulumock abstracts this away through fluent method chaining on the `FixtureBuilder`. 
