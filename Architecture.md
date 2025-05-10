@@ -61,7 +61,7 @@ By default, Pulumock automatically generates an id for each mocked resource and 
 In Pulumi, if a property is defined as both an Input and an Output in the provider schema, the Input is implicitly returned as the Output. Pulumock supports this behavior out of the box during testing, you don't need to configure anything manually. When both Inputs and mocked Outputs provide values for the same property, Pulumock ensures that the mocked Output takes precedence. This is handled by the `OutputMerger`, which merges Inputs and Outputs, including performing a deep merge on nested structures. This works for both resources and calls. 
 
 ## Test Execution
-By calling `.Build()` or `BuildAsync()` on the FixtureBuilder and passing in the method that defines your resources, Pulumi runs the program in test mode and returns a `Fixture` object. In this approach, you get a single `Fixture` object containing all relevant details about the run.
+By calling `.Build()` or `BuildAsync()` on the FixtureBuilder and passing in the method that defines your resources, Pulumock runs the program in test mode and returns a `Fixture` object. In this approach, you get a single `Fixture` object containing all relevant details about the run.
 
 Without Pulumock:
 ```
